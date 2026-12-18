@@ -13,11 +13,9 @@ export async function designFilter(config) {
       filter_family: config.filterFamily,
       sampling_frequency: Number(config.samplingFrequency),
 
-      // Primary frequency edges
       passband_frequency: Number(config.passbandFrequency),
       stopband_frequency: Number(config.stopbandFrequency),
 
-      // Additional edges for band-pass and band-stop
       passband_frequency_2:
         config.passbandFrequency_2 === "" || config.passbandFrequency_2 == null
           ? null
@@ -28,7 +26,6 @@ export async function designFilter(config) {
           ? null
           : Number(config.stopbandFrequency_2),
 
-      // Filter specifications
       passband_ripple: Number(config.passbandRipple),
       stopband_attenuation: Number(config.stopbandAttenuation),
     }),
@@ -59,4 +56,40 @@ export async function filterSignal(file) {
   }
 
   return data;
+}
+
+export async function filterAudio(file) {
+  if (!file || file.size === 0) {
+    throw new Error("Please select a valid audio file.");
+  }
+
+  const formData = new FormData();
+
+  formData.append("file", file, "audio.wav");
+
+  const response = await fetch(`${API_BASE_URL}/filter-audio`, {
+    method: "POST",
+    body: formData,
+  });
+
+  if (!response.ok) {
+    let message = "Failed to filter audio.";
+
+    try {
+      const data = await response.json();
+      message = data.detail || message;
+    } catch {
+      // Keep default error.
+    }
+
+    throw new Error(message);
+  }
+
+  const filteredBlob = await response.blob();
+
+  if (!filteredBlob.size) {
+    throw new Error("The backend returned an empty audio file.");
+  }
+
+  return filteredBlob;
 }

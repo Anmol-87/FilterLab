@@ -23,7 +23,7 @@ function FilterGraphs() {
           <button
             type="button"
             className="back-to-analysis-button"
-            onClick={() => navigate("/")}
+            onClick={() => navigate("/designer")}
           >
             ← Back to Filter Design
           </button>
@@ -51,7 +51,7 @@ function FilterGraphs() {
         <button
           type="button"
           className="back-to-analysis-button"
-          onClick={() => navigate("/")}
+          onClick={() => navigate("/designer")}
         >
           ← Back to Filter Design
         </button>

@@ -68,7 +68,7 @@ function CoefficientSection({ title, symbol, coefficients }) {
   );
 }
 
-function AnalysisPanel({ result, error, config }) {
+function AnalysisPanel({ result, error}) {
   const navigate = useNavigate();
 
   function downloadCoefficients() {

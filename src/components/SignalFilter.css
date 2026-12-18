@@ -1,0 +1,400 @@
+.signal-mode-page {
+  width: 100%;
+  margin: 28px 0;
+  color: #e8edf2;
+}
+
+.signal-mode-heading {
+  margin-bottom: 22px;
+}
+
+.signal-mode-eyebrow {
+  margin: 0 0 9px;
+  color: #4fdcff;
+  font-family: monospace;
+  font-size: 11px;
+  letter-spacing: 1.5px;
+}
+
+.signal-mode-heading h2 {
+  margin: 0 0 8px;
+  color: #edf2f7;
+  font-size: 25px;
+}
+
+.signal-mode-heading>p:last-child {
+  margin: 0;
+  color: #8995a1;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.signal-mode-tabs {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 18px;
+  padding: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 9px;
+  background: #090d11;
+}
+
+.signal-mode-tabs button {
+  flex: 1;
+  min-height: 46px;
+  padding: 10px 14px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: #8995a1;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.signal-mode-tabs button:hover {
+  color: #e8edf2;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.signal-mode-tabs button.active {
+  border-color: rgba(79, 220, 255, 0.3);
+  background: rgba(79, 220, 255, 0.09);
+  color: #4fdcff;
+}
+
+.signal-mode-icon {
+  margin-right: 9px;
+  font-size: 16px;
+}
+
+.signal-live-placeholder {
+  padding: 28px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 12px;
+  background: #0d1116;
+}
+
+.signal-live-indicator {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #43e69a;
+  font-family: monospace;
+  font-size: 11px;
+  letter-spacing: 1px;
+}
+
+.signal-live-indicator span {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #43e69a;
+  box-shadow: 0 0 9px rgba(67, 230, 154, 0.5);
+}
+
+.signal-live-placeholder h3 {
+  margin: 20px 0 9px;
+  color: #edf2f7;
+  font-size: 18px;
+}
+
+.signal-live-placeholder p {
+  max-width: 600px;
+  margin: 0 0 20px;
+  color: #8995a1;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.signal-live-placeholder button {
+  padding: 11px 16px;
+  border: 1px solid rgba(79, 220, 255, 0.2);
+  border-radius: 6px;
+  background: rgba(79, 220, 255, 0.05);
+  color: #7b9ba5;
+  font-size: 12px;
+  cursor: not-allowed;
+}
+
+@media (max-width: 520px) {
+  .signal-mode-tabs {
+    flex-direction: column;
+  }
+
+  .signal-mode-tabs button {
+    width: 100%;
+  }
+
+  .signal-live-placeholder {
+    padding: 20px;
+  }
+}
+/* Live Audio */
+
+.live-audio-panel {
+  margin-top: 24px;
+  padding: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.live-audio-status {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #aab5bf;
+  font-family: monospace;
+  font-size: 12px;
+  letter-spacing: 1px;
+}
+
+.live-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #78838e;
+}
+
+.live-dot.active {
+  background: #43e69a;
+  box-shadow: 0 0 10px rgba(67, 230, 154, 0.6);
+}
+
+.live-audio-panel>p {
+  color: #8995a1;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.live-audio-controls {
+  margin: 20px 0;
+}
+
+.live-audio-controls button {
+  padding: 12px 20px;
+  border: 1px solid rgba(79, 220, 255, 0.3);
+  border-radius: 6px;
+  background: rgba(79, 220, 255, 0.1);
+  color: #4fdcff;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.live-audio-controls button:hover {
+  background: rgba(79, 220, 255, 0.18);
+}
+
+.live-monitor-option {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #c1cbd4;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.live-monitor-option input {
+  accent-color: #4fdcff;
+}
+
+.live-audio-note {
+  margin-top: 18px;
+  color: #77838e;
+  font-size: 11px;
+  line-height: 1.6;
+}
+/* Live spectrum analyser sections */
+
+.live-spectrum-section {
+  margin-top: 28px;
+}
+
+.live-spectrum-section-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.live-spectrum-section-heading h2 {
+  margin: 0;
+  color: #edf2f7;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.spectrum-input-label,
+.spectrum-output-label {
+  font-family: monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.spectrum-input-label {
+  color: #16a6d9;
+}
+
+.spectrum-output-label {
+  color: #43e69a;
+}
+/* Audio monitoring selector */
+
+.audio-monitor-section {
+  margin-top: 24px;
+  padding: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 9px;
+  background: #0d131a;
+}
+
+.audio-monitor-section h3 {
+  margin: 0 0 7px;
+  color: #edf2f7;
+  font-size: 15px;
+}
+
+.audio-monitor-section>p {
+  margin: 0 0 16px;
+  color: #8995a1;
+  font-size: 12px;
+}
+
+.audio-monitor-buttons {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.audio-monitor-buttons button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 7px;
+  background: #151d26;
+  color: #aab5bf;
+  font-size: 12px;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.audio-monitor-buttons button:hover {
+  background: #202b36;
+  color: #fff;
+}
+
+.audio-monitor-buttons button.selected.original {
+  border-color: #16a6d9;
+  background: rgba(22, 166, 217, 0.12);
+  color: #16a6d9;
+}
+
+.audio-monitor-buttons button.selected.filtered {
+  border-color: #43e69a;
+  background: rgba(67, 230, 154, 0.12);
+  color: #43e69a;
+}
+
+.audio-monitor-buttons button.selected.mute {
+  border-color: #aab5bf;
+  background: rgba(170, 181, 191, 0.1);
+  color: #e8edf2;
+}
+
+.audio-monitor-status {
+  margin-top: 15px;
+  color: #8995a1;
+  font-size: 12px;
+}
+
+.audio-monitor-status strong {
+  color: #edf2f7;
+}
+
+@media (max-width: 600px) {
+  .audio-monitor-buttons {
+    grid-template-columns: 1fr;
+  }
+}
+/* =================================
+   GLASSY ROUNDED BUTTON DESIGN
+================================= */
+
+.live-audio-panel button,
+.signal-mode-tabs button {
+  border-radius: 50px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.055);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+
+  color: #e8edf2;
+  font-weight: 600;
+
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 4px 15px rgba(0, 0, 0, 0.15);
+
+  transition:
+    background 0.25s ease,
+    border-color 0.25s ease,
+    box-shadow 0.25s ease,
+    transform 0.25s ease;
+}
+
+/* Hover effect */
+
+.live-audio-panel button:hover,
+.signal-mode-tabs button:hover {
+  background: rgba(79, 220, 255, 0.12);
+  border-color: rgba(79, 220, 255, 0.4);
+
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 5px 22px rgba(79, 220, 255, 0.12);
+
+  transform: translateY(-2px);
+}
+
+/* Click effect */
+
+.live-audio-panel button:active,
+.signal-mode-tabs button:active {
+  transform: scale(0.97);
+}
+
+/* Selected audio mode */
+
+.audio-monitor-buttons button.selected.original {
+  background: rgba(22, 166, 217, 0.16);
+  border-color: rgba(22, 166, 217, 0.65);
+  color: #4fdcff;
+}
+
+.audio-monitor-buttons button.selected.filtered {
+  background: rgba(67, 230, 154, 0.16);
+  border-color: rgba(67, 230, 154, 0.65);
+  color: #43e69a;
+}
+
+.audio-monitor-buttons button.selected.mute {
+  background: rgba(170, 181, 191, 0.14);
+  border-color: rgba(170, 181, 191, 0.4);
+  color: #e8edf2;
+}
+
+/* Keyboard accessibility */
+
+.live-audio-panel button:focus-visible,
+.signal-mode-tabs button:focus-visible {
+  outline: 2px solid #4fdcff;
+  outline-offset: 3px;
+}

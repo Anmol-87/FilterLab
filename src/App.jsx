@@ -1,12 +1,18 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+  useLocation,
+  useNavigate,
+} from "react-router-dom";
 
 import LandingPage from "./components/LandingPage";
 import Header from "./components/Header";
 import FilterForm from "./components/FilterForm";
 import AnalysisPanel from "./components/AnalysisPanel";
-import SignalFilter from "./components/SignalFilter";
+import SignalFilteringPage from "./components/SignalFilteringPage";
 import SignalFlow from "./components/SignalFlow";
 import FilterGraphs from "./components/FilterGraphs";
 
@@ -41,16 +47,117 @@ const fadeUp = {
   },
 };
 
-/* =========================================
-   FILTER DESIGNER PAGE
-========================================= */
+// Scroll to top when the route changes.
+function ScrollToTop() {
+  const { pathname } = useLocation();
 
-function HomePage() {
-  const [config, setConfig] = useState(INITIAL_CONFIG);
-  const [result, setResult] = useState(null);
+  useEffect(() => {
+    window.scrollTo({
+      top: 0,
+      left: 0,
+      behavior: "instant",
+    });
+  }, [pathname]);
+
+  return null;
+}
+
+// Warning and feature preview for features requiring a filter.
+function FilterRequiredNotice({ feature }) {
+  const navigate = useNavigate();
+
+  const isAudio = feature === "Audio Filtering";
+
+  return (
+    <section className="feature-lock-section">
+      <div className="feature-lock-card">
+        <div className="feature-lock-top">
+          <div className="feature-lock-icon">{isAudio ? "♫" : "〰"}</div>
+
+          <span className="feature-lock-status">
+            <span className="lock-status-dot" />
+            FEATURE LOCKED
+          </span>
+        </div>
+
+        <p className="feature-lock-eyebrow">
+          {isAudio ? "SP—03 / AUDIO PROCESSING" : "SP—03 / FILTER ANALYSIS"}
+        </p>
+
+        <h2>
+          {isAudio ? (
+            <>
+              Hear the difference.
+              <br />
+              <span>See your filter in action.</span>
+            </>
+          ) : (
+            <>
+              Explore your filter.
+              <br />
+              <span>Understand its behaviour.</span>
+            </>
+          )}
+        </h2>
+
+        <p className="feature-lock-description">
+          {isAudio
+            ? "Upload an audio file or record directly using your microphone. Apply your designed digital filter, listen to the original and filtered audio, compare waveforms, and export your results."
+            : "Explore magnitude response, phase response, poles, zeros, and other filter characteristics after successfully designing your filter."}
+        </p>
+
+        {isAudio && (
+          <div className="feature-lock-benefits">
+            <div>
+              <span>♫</span>
+              <p>Upload audio</p>
+            </div>
+
+            <div>
+              <span>◉</span>
+              <p>Record audio</p>
+            </div>
+
+            <div>
+              <span>〰</span>
+              <p>Compare waveforms</p>
+            </div>
+
+            <div>
+              <span>↓</span>
+              <p>Export WAV</p>
+            </div>
+          </div>
+        )}
+
+        <div className="feature-lock-bottom">
+          <div className="feature-lock-message">
+            <span>!</span>
+            <p>Design your digital filter first to unlock this feature.</p>
+          </div>
+
+          <button
+            type="button"
+            className="feature-lock-button"
+            onClick={() => navigate("/designer")}
+          >
+            <span>Design Filter to Unlock</span>
+            <span className="feature-lock-button-arrow">↗</span>
+          </button>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// Filter designer page.
+function HomePage({ config, setConfig, result, setResult }) {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-  const [pipelineStatus, setPipelineStatus] = useState("idle");
+
+  const [pipelineStatus, setPipelineStatus] = useState(
+    result ? "designed" : "idle",
+  );
 
   async function handleDesign() {
     setLoading(true);
@@ -76,6 +183,7 @@ function HomePage() {
       setError(
         err.message || "Something went wrong while designing the filter.",
       );
+
       setPipelineStatus("error");
     } finally {
       setLoading(false);
@@ -84,7 +192,6 @@ function HomePage() {
 
   return (
     <div className="app">
-      {/* Animated header */}
       <motion.div
         initial={{ opacity: 0, y: -16 }}
         animate={{ opacity: 1, y: 0 }}
@@ -94,7 +201,6 @@ function HomePage() {
       </motion.div>
 
       <main className="dashboard">
-        {/* Page heading */}
         <motion.section
           className="page-heading"
           variants={fadeUp}
@@ -129,10 +235,8 @@ function HomePage() {
           </motion.div>
         </motion.section>
 
-        {/* Signal pipeline */}
         <SignalFlow status={pipelineStatus} filterType={config.filterType} />
 
-        {/* Filter configuration and analysis */}
         <motion.div
           className="workspace"
           initial="hidden"
@@ -161,17 +265,20 @@ function HomePage() {
           </motion.div>
         </motion.div>
 
-        {/* Independent signal upload and filtering */}
+        {/* Audio feature preview or actual audio filtering */}
         <motion.div
           variants={fadeUp}
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true, amount: 0.12 }}
         >
-          <SignalFilter filterDetails={result} />
+          {result ? (
+            <SignalFilteringPage filterDetails={result} />
+          ) : (
+            <FilterRequiredNotice feature="Audio Filtering" />
+          )}
         </motion.div>
 
-        {/* Footer */}
         <motion.footer
           className="footer"
           initial={{ opacity: 0 }}
@@ -179,7 +286,7 @@ function HomePage() {
           viewport={{ once: true }}
           transition={{ duration: 0.7 }}
         >
-          <span>FilterLab · SP02 Digital Filter Design</span>
+          <span>FilterLab · SP03 Digital Signal Processing</span>
           <span>Built for signal processing</span>
         </motion.footer>
       </main>
@@ -187,10 +294,7 @@ function HomePage() {
   );
 }
 
-/* =========================================
-   PAGE TRANSITION WRAPPER
-========================================= */
-
+// Page transition wrapper.
 function AnimatedPage({ children }) {
   return (
     <motion.div
@@ -216,55 +320,70 @@ function AnimatedPage({ children }) {
   );
 }
 
-/* =========================================
-   ROUTE TRANSITIONS
-========================================= */
-
-function AnimatedRoutes() {
+// Application routes.
+function AnimatedRoutes({ config, setConfig, result, setResult }) {
   const location = useLocation();
 
   return (
-    <AnimatePresence mode="wait" initial={false}>
-      <Routes location={location} key={location.pathname}>
-        <Route
-          path="/"
-          element={
-            <AnimatedPage>
-              <LandingPage />
-            </AnimatedPage>
-          }
-        />
+    <>
+      <ScrollToTop />
 
-        <Route
-          path="/designer"
-          element={
-            <AnimatedPage>
-              <HomePage />
-            </AnimatedPage>
-          }
-        />
+      <AnimatePresence mode="wait" initial={false}>
+        <Routes location={location} key={location.pathname}>
+          <Route
+            path="/"
+            element={
+              <AnimatedPage>
+                <LandingPage />
+              </AnimatedPage>
+            }
+          />
 
-        <Route
-          path="/filter-graphs"
-          element={
-            <AnimatedPage>
-              <FilterGraphs />
-            </AnimatedPage>
-          }
-        />
-      </Routes>
-    </AnimatePresence>
+          <Route
+            path="/designer"
+            element={
+              <AnimatedPage>
+                <HomePage
+                  config={config}
+                  setConfig={setConfig}
+                  result={result}
+                  setResult={setResult}
+                />
+              </AnimatedPage>
+            }
+          />
+
+          <Route
+            path="/filter-graphs"
+            element={
+              <AnimatedPage>
+                {result ? (
+                  <FilterGraphs result={result} />
+                ) : (
+                  <FilterRequiredNotice feature="Frequency Response" />
+                )}
+              </AnimatedPage>
+            }
+          />
+        </Routes>
+      </AnimatePresence>
+    </>
   );
 }
 
-/* =========================================
-   MAIN APP
-========================================= */
-
+// Main application.
 function App() {
+  const [config, setConfig] = useState(INITIAL_CONFIG);
+  const [result, setResult] = useState(null);
+
   return (
     <BrowserRouter>
-      <AnimatedRoutes />
+      <AnimatedRoutes
+        config={config}
+        setConfig={setConfig}
+        result={result}
+        setResult={setResult}
+      />
     </BrowserRouter>
   );
 }

@@ -10,14 +10,14 @@ const features = [
     title: "Digital Filter Design",
     description:
       "Design low-pass, high-pass, band-pass, and band-stop filters using your desired specifications.",
-    tag: "DESIGN ENGINE",
+    tag: "FILTER DESIGN",
   },
   {
     number: "02",
     icon: "ƒ",
     title: "Coefficient Analysis",
     description:
-      "Explore the filter coefficients and understand the mathematical structure behind your design.",
+      "Explore numerator and denominator coefficients and understand the mathematical structure of your filter.",
     tag: "MATHEMATICAL MODEL",
   },
   {
@@ -33,8 +33,24 @@ const features = [
     icon: "◎",
     title: "Pole-Zero Analysis",
     description:
-      "Inspect poles and zeros to understand filter stability and frequency-selective behavior.",
+      "Inspect poles and zeros to study filter stability and frequency-selective behavior.",
     tag: "SYSTEM ANALYSIS",
+  },
+  {
+    number: "05",
+    icon: "♫",
+    title: "Audio Upload & Recording",
+    description:
+      "Upload supported audio files or record through your microphone to provide an input signal.",
+    tag: "AUDIO INPUT",
+  },
+  {
+    number: "06",
+    icon: "◉",
+    title: "Audio Processing & Analysis",
+    description:
+      "Apply your designed filter, compare original and filtered waveforms, listen to both outputs, and download filtered audio.",
+    tag: "AUDIO PROCESSING",
   },
 ];
 
@@ -53,9 +69,15 @@ const workflow = [
   },
   {
     number: "03",
+    title: "Process",
+    description:
+      "Upload an audio file or record through your microphone and apply your designed filter.",
+  },
+  {
+    number: "04",
     title: "Analyze",
     description:
-      "Explore the response plots and evaluate the characteristics of your filter.",
+      "Compare original and filtered waveforms, listen to the output, and download the processed audio.",
   },
 ];
 
@@ -75,14 +97,12 @@ function SignalVisual({ reduceMotion }) {
   const inputPoints = Array.from({ length: 101 }, (_, i) => {
     const x = i * 4;
     const y = 62 - Math.sin(i * 0.42) * 28;
-
     return `${x},${y}`;
   }).join(" ");
 
   const outputPoints = Array.from({ length: 101 }, (_, i) => {
     const x = i * 4;
     const y = 88 - Math.sin(i * 0.15) * 15 - Math.sin(i * 0.3) * 4;
-
     return `${x},${y}`;
   }).join(" ");
 
@@ -99,13 +119,13 @@ function SignalVisual({ reduceMotion }) {
     >
       <div className="visual-card-header">
         <div>
-          <span className="visual-overline">LIVE VISUALIZATION</span>
+          <span className="visual-overline">SIGNAL PREVIEW</span>
           <h3>Signal transformation</h3>
         </div>
 
         <div className="visual-live-status">
           <span className="landing-live-dot" />
-          LIVE
+          DSP PREVIEW
         </div>
       </div>
 
@@ -147,9 +167,10 @@ function SignalVisual({ reduceMotion }) {
             stroke="rgba(145,170,195,0.2)"
           />
 
-          {/* Animated input signal */}
           <polyline
-            className={`signal-line signal-line-input${reduceMotion ? " signal-line-static" : ""}`}
+            className={`signal-line signal-line-input${
+              reduceMotion ? " signal-line-static" : ""
+            }`}
             points={inputPoints}
             fill="none"
             stroke="#4fdcff"
@@ -159,9 +180,10 @@ function SignalVisual({ reduceMotion }) {
             strokeDasharray="8 5"
           />
 
-          {/* Animated filtered signal */}
           <polyline
-            className={`signal-line signal-line-output${reduceMotion ? " signal-line-static" : ""}`}
+            className={`signal-line signal-line-output${
+              reduceMotion ? " signal-line-static" : ""
+            }`}
             points={outputPoints}
             fill="none"
             stroke="#43e69a"
@@ -173,9 +195,9 @@ function SignalVisual({ reduceMotion }) {
         </svg>
 
         <div className="chart-axis-labels">
-          <span>0 Hz</span>
-          <span>Frequency →</span>
-          <span>Nyquist</span>
+          <span>0</span>
+          <span>Sample index →</span>
+          <span>100</span>
         </div>
       </div>
 
@@ -262,7 +284,7 @@ function LandingPage() {
               <motion.div className="hero-badge" variants={fadeUp}>
                 <span className="badge-indicator" />
                 <span>SIGNAL PROCESSING ENVIRONMENT</span>
-                <span className="badge-version">SP—02</span>
+                <span className="badge-version">SP—03</span>
               </motion.div>
 
               <motion.h1 variants={fadeUp}>
@@ -272,9 +294,9 @@ function LandingPage() {
               </motion.h1>
 
               <motion.p className="hero-description" variants={fadeUp}>
-                A workspace for designing digital filters, exploring frequency
-                responses, and understanding the mathematics behind signal
-                processing.
+                A complete digital signal processing workspace. Design filters,
+                explore frequency responses, process real audio, and understand
+                the mathematics behind signal processing.
               </motion.p>
 
               <motion.div className="hero-actions" variants={fadeUp}>
@@ -302,11 +324,10 @@ function LandingPage() {
 
               <motion.div className="hero-footnote" variants={fadeUp}>
                 <span className="footnote-line" />
-                <span>FROM SPECIFICATIONS TO SIGNAL RESPONSE</span>
+                <span>FROM FILTER DESIGN TO REAL-WORLD AUDIO PROCESSING</span>
               </motion.div>
             </motion.div>
 
-            {/* ANIMATED SIGNAL VISUAL */}
             <div className="hero-visual-wrapper">
               <SignalVisual reduceMotion={reduceMotion} />
             </div>
@@ -324,11 +345,11 @@ function LandingPage() {
 
           <div className="hero-bottom-line">
             <span>ENGINEERED FOR EXPLORATION</span>
-            <span>FILTER DESIGN / RESPONSE / ANALYSIS</span>
+            <span>DESIGN / PROCESS / ANALYZE</span>
           </div>
         </section>
 
-        {/* FEATURE INTRODUCTION */}
+        {/* FEATURES SECTION */}
         <section className="landing-section features-section" id="features">
           <div className="landing-container">
             <motion.div
@@ -349,8 +370,9 @@ function LandingPage() {
               </div>
 
               <p className="section-description">
-                Move from filter specifications to meaningful visual analysis
-                with tools built for digital signal processing.
+                From mathematical filter design to practical audio processing,
+                explore digital signals through interactive analysis and
+                visualization tools.
               </p>
             </motion.div>
 
@@ -364,7 +386,7 @@ function LandingPage() {
                   viewport={{ once: true, amount: 0.2 }}
                   transition={{
                     duration: 0.65,
-                    delay: reduceMotion ? 0 : index * 0.12,
+                    delay: reduceMotion ? 0 : (index % 3) * 0.12,
                     ease: [0.22, 1, 0.36, 1],
                   }}
                   whileHover={
@@ -387,7 +409,6 @@ function LandingPage() {
                   </div>
 
                   <h3>{feature.title}</h3>
-
                   <p>{feature.description}</p>
 
                   <div className="feature-card-bottom">
@@ -419,8 +440,8 @@ function LandingPage() {
               </h2>
 
               <p>
-                A clear workflow that takes you from configuration to filter
-                analysis.
+                A clear workflow that takes you from filter configuration to
+                real audio processing and analysis.
               </p>
             </motion.div>
 
@@ -462,7 +483,7 @@ function LandingPage() {
           </div>
         </section>
 
-        {/* FINAL CALL TO ACTION */}
+        {/* FINAL CTA */}
         <section className="landing-section final-cta-section">
           <div className="landing-container">
             <motion.div
@@ -477,18 +498,18 @@ function LandingPage() {
 
               <div className="final-cta-content">
                 <p className="section-eyebrow">
-                  <span /> READY TO BEGIN?
+                  <span /> READY TO EXPLORE?
                 </p>
 
                 <h2>
-                  Your next filter
+                  Your signals.
                   <br />
-                  starts <span>here.</span>
+                  Your <span>filters.</span>
                 </h2>
 
                 <p className="final-cta-description">
-                  Configure your specifications and start exploring the behavior
-                  of digital filters.
+                  Design digital filters, process real audio, and explore how
+                  signals transform through digital signal processing.
                 </p>
 
                 <motion.button
@@ -498,7 +519,7 @@ function LandingPage() {
                   whileHover={reduceMotion ? {} : { y: -3, scale: 1.02 }}
                   whileTap={reduceMotion ? {} : { scale: 0.97 }}
                 >
-                  Open filter designer
+                  Explore FilterLab
                   <span aria-hidden="true">↗</span>
                 </motion.button>
               </div>
@@ -514,7 +535,7 @@ function LandingPage() {
               >
                 <div className="cta-orbit-inner">
                   <span>SP</span>
-                  <span>02</span>
+                  <span>03</span>
                 </div>
               </motion.div>
             </motion.div>
@@ -536,11 +557,20 @@ function LandingPage() {
 
             <div>
               <strong>FilterLab</strong>
-              <span>SP02 DIGITAL FILTER DESIGN</span>
+              <span>SP03 DIGITAL SIGNAL PROCESSING</span>
             </div>
           </div>
 
-          <p>Designed for signal processing exploration.</p>
+          <p>Design. Process. Analyze.</p>
+
+          <a
+            href="https://anmol-25.vercel.app/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="footer-portfolio-link"
+          >
+            Designed & Developed by Anmol Chauhan ↗
+          </a>
 
           <button
             type="button"
@@ -554,6 +584,10 @@ function LandingPage() {
           >
             Back to top ↑
           </button>
+        </div>
+
+        <div className="footer-copyright">
+          <span>Made with Love ❤️ : © 2026 FilterLab. All rights reserved.</span>
         </div>
       </motion.footer>
     </div>

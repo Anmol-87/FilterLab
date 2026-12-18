@@ -1,11 +1,18 @@
 import os
+from io import BytesIO
+from math import gcd
+
+import numpy as np
 from fastapi import FastAPI, HTTPException, File, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 from scipy import signal
-import numpy as np
+from scipy.io import wavfile
+
 
 app = FastAPI(title="FilterLab API")
+
 
 # Allow the React frontend to communicate with this backend.
 app.add_middleware(
@@ -272,10 +279,11 @@ def design_filter(config: FilterConfig):
         # Calculate zeros, poles, and gain.
         zeros, poles, gain = signal.tf2zpk(b, a)
 
-        # Save coefficients for the signal-filtering endpoint.
+        # Save coefficients and sampling frequency.
         app.state.filter_coefficients = {
             "b": b.tolist(),
             "a": a.tolist(),
+            "sampling_frequency": fs,
         }
 
         return {
@@ -389,6 +397,170 @@ async def filter_signal_file(file: UploadFile = File(...)):
             detail=(
                 "Could not read the CSV. Use one column of numerical samples."
             ),
+        ) from exc
+
+    finally:
+        await file.close()
+
+
+@app.post("/filter-audio")
+async def filter_audio_file(file: UploadFile = File(...)):
+    try:
+        # The frontend must convert audio to WAV first.
+        if not file.filename or not file.filename.lower().endswith(".wav"):
+            raise HTTPException(
+                status_code=400,
+                detail="Audio must be converted to WAV before uploading.",
+            )
+
+        contents = await file.read()
+
+        if not contents:
+            raise HTTPException(
+                status_code=400,
+                detail="The uploaded audio file is empty.",
+            )
+
+        # Read WAV audio.
+        input_fs, audio = wavfile.read(BytesIO(contents))
+
+        if audio.size == 0:
+            raise HTTPException(
+                status_code=400,
+                detail="The audio file contains no samples.",
+            )
+
+        # Convert integer PCM audio to floating-point values first.
+        if np.issubdtype(audio.dtype, np.integer):
+            if np.issubdtype(audio.dtype, np.unsignedinteger):
+                midpoint = (np.iinfo(audio.dtype).max + 1) / 2
+                audio = (
+                    audio.astype(np.float64) - midpoint
+                ) / midpoint
+            else:
+                info = np.iinfo(audio.dtype)
+                scale = max(abs(info.min), info.max)
+                audio = audio.astype(np.float64) / scale
+
+        elif np.issubdtype(audio.dtype, np.floating):
+            audio = audio.astype(np.float64)
+
+        else:
+            raise HTTPException(
+                status_code=400,
+                detail="Unsupported WAV audio data format.",
+            )
+
+        # Convert stereo or multichannel audio to mono.
+        if audio.ndim == 2:
+            audio = audio.mean(axis=1)
+        elif audio.ndim != 1:
+            raise HTTPException(
+                status_code=400,
+                detail="Unsupported audio channel format.",
+            )
+
+        if len(audio) < 2:
+            raise HTTPException(
+                status_code=400,
+                detail="Audio must contain at least two samples.",
+            )
+
+        if not np.all(np.isfinite(audio)):
+            raise HTTPException(
+                status_code=400,
+                detail="Audio contains invalid sample values.",
+            )
+
+        # Check that a filter has been designed.
+        if not hasattr(app.state, "filter_coefficients"):
+            raise HTTPException(
+                status_code=400,
+                detail="Please design a filter before filtering audio.",
+            )
+
+        coefficients = app.state.filter_coefficients
+
+        b = np.asarray(coefficients["b"], dtype=np.float64)
+        a = np.asarray(coefficients["a"], dtype=np.float64)
+
+        target_fs = float(coefficients["sampling_frequency"])
+
+        # WAV sampling frequencies are integers.
+        if not target_fs.is_integer():
+            raise HTTPException(
+                status_code=400,
+                detail=(
+                    "Audio filtering requires an integer "
+                    "sampling frequency."
+                ),
+            )
+
+        target_fs = int(target_fs)
+
+        # Resample audio to the filter's sampling frequency.
+        if input_fs != target_fs:
+            divisor = gcd(int(input_fs), target_fs)
+
+            up = target_fs // divisor
+            down = int(input_fs) // divisor
+
+            audio = signal.resample_poly(
+                audio,
+                up,
+                down,
+            )
+
+        # Apply the designed digital filter.
+        filtered = signal.lfilter(b, a, audio)
+
+        if not np.all(np.isfinite(filtered)):
+            raise HTTPException(
+                status_code=400,
+                detail="Filtering produced invalid audio samples.",
+            )
+
+        # Convert filtered samples to 16-bit PCM WAV.
+        filtered = np.clip(filtered, -1.0, 1.0)
+        output_audio = (filtered * 32767).astype(np.int16)
+
+        # Write the output WAV file.
+        output_buffer = BytesIO()
+
+        wavfile.write(
+            output_buffer,
+            target_fs,
+            output_audio,
+        )
+
+        output_buffer.seek(0)
+
+        return StreamingResponse(
+            output_buffer,
+            media_type="audio/wav",
+            headers={
+                "Content-Disposition": (
+                    'attachment; filename="filtered_audio.wav"'
+                ),
+                "X-Input-Sample-Rate": str(input_fs),
+                "X-Output-Sample-Rate": str(target_fs),
+                "X-Number-Of-Samples": str(len(filtered)),
+            },
+        )
+
+    except HTTPException:
+        raise
+
+    except (ValueError, TypeError, OverflowError) as exc:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Audio processing failed: {str(exc)}",
+        ) from exc
+
+    except Exception as exc:
+        raise HTTPException(
+            status_code=500,
+            detail=f"Unexpected audio filtering error: {str(exc)}",
         ) from exc
 
     finally:
